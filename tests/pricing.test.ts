@@ -97,6 +97,31 @@ describe('PricingAdapter', () => {
     expect(quotes[unknownMint]).toBeNull();
   });
 
+  it('treats null API token prices as unavailable instead of zero', async () => {
+    const unknownMint = '4uQeVj5tqViQh7yWWGStvkEG1Zmhx6uasJtWCJziofM';
+    const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => jsonResponse({
+      data: {
+        attributes: {
+          token_prices: {
+            [usdcMint]: null,
+            [unknownMint]: null,
+          },
+          h24_price_change_percentage: {
+            [usdcMint]: '',
+            [unknownMint]: '',
+          },
+        },
+      },
+    }));
+    const adapter = new PricingAdapter({ fetchImpl, baseDelayMs: 1 });
+
+    const quotes = await adapter.getTokenPrices([usdcMint, unknownMint]);
+
+    expect(quotes[usdcMint]?.source).toBe('snapshot');
+    expect(quotes[usdcMint]?.price).toBeGreaterThan(0);
+    expect(quotes[unknownMint]).toBeNull();
+  });
+
   it('degrades to an unavailable price after at most one retry on persistent network failure', async () => {
     const unknownMint = '4uQeVj5tqViQh7yWWGStvkEG1Zmhx6uasJtWCJziofM';
     const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => {

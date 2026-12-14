@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-15: Treated null GeckoTerminal token prices as unavailable instead of zero, allowing snapshot fallback or explicit unpriced labelling.
 - 2026-12-15: Expanded the hidden-token toggle to reveal all unpriced hidden tokens instead of leaving entries beyond the first eight inaccessible.
 - 2026-12-15: Replaced raw network failure text with a friendly retry message, logging the underlying RPC or price error only server-side.
 - 2026-12-15: Flagged unknown unpriced tokens and zero-value token balances as possible spam, with hidden tokens preserved behind an explicit show/hide toggle.

@@ -113,8 +113,8 @@ export class PricingAdapter {
         const json = await this.fetchJson<{
           data?: {
             attributes?: {
-              token_prices?: Record<string, string>;
-              h24_price_change_percentage?: Record<string, string>;
+              token_prices?: Record<string, string | number | null>;
+              h24_price_change_percentage?: Record<string, string | number | null>;
             };
           };
         }>(url, { headers: { accept: 'application/json' } });
@@ -123,10 +123,18 @@ export class PricingAdapter {
         liveQuotes = {};
         for (const mint of batch) {
           const rawPrice = prices[mint];
-          const price = rawPrice === undefined ? NaN : Number(rawPrice);
+          const price = typeof rawPrice === 'number'
+            ? rawPrice
+            : typeof rawPrice === 'string' && rawPrice.trim() !== ''
+              ? Number(rawPrice)
+              : NaN;
           if (Number.isFinite(price)) {
             const rawChange = changes[mint];
-            const change = rawChange === undefined ? NaN : Number(rawChange);
+            const change = typeof rawChange === 'number'
+              ? rawChange
+              : typeof rawChange === 'string' && rawChange.trim() !== ''
+                ? Number(rawChange)
+                : NaN;
             liveQuotes[mint] = {
               price,
               change24h: Number.isFinite(change) ? change : null,
