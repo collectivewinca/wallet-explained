@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isLikelySpamToken, visibleTokens } from '@/lib/spam';
+import { displayedUnpricedTokens, isLikelySpamToken, visibleTokens } from '@/lib/spam';
 
 const mint = '4uQeVj5tqViQh7yWWGStvkEG1Zmhx6uasJtWCJziofM';
 
@@ -19,5 +19,11 @@ describe('spam token handling', () => {
     ];
     expect(visibleTokens(items, false).map((item) => item.mint)).toEqual(['visible']);
     expect(visibleTokens(items, true).map((item) => item.mint)).toEqual(['visible', 'hidden']);
+  });
+
+  it('shows every unpriced token after hidden tokens are expanded', () => {
+    const items = Array.from({ length: 10 }, (_, index) => ({ mint: `mint-${index}` }));
+    expect(displayedUnpricedTokens(items, false)).toHaveLength(8);
+    expect(displayedUnpricedTokens(items, true)).toHaveLength(10);
   });
 });

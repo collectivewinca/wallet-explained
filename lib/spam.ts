@@ -24,3 +24,7 @@ export function isLikelySpamToken(input: {
 export function visibleTokens<T extends { possibleSpam?: boolean }>(items: T[], showHidden: boolean): T[] {
   return showHidden ? items : items.filter((item) => !item.possibleSpam);
 }
+
+export function displayedUnpricedTokens<T>(items: T[], showHidden: boolean, collapsedLimit = 8): T[] {
+  return showHidden ? items : items.slice(0, collapsedLimit);
+}

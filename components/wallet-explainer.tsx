@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import type { Holding, WalletExplanation } from '@/lib/types';
-import { visibleTokens } from '@/lib/spam';
+import { displayedUnpricedTokens, visibleTokens } from '@/lib/spam';
 
 const DEMO_ADDRESSES = [
   {
@@ -242,14 +242,14 @@ export default function WalletExplainer() {
                 so {result.unpricedTokens.length === 1 ? 'it is' : 'they are'} not included in the total.
               </p>
               <ul>
-                {shownUnpricedTokens.slice(0, 8).map((token) => (
+                {displayedUnpricedTokens(shownUnpricedTokens, showHiddenTokens).map((token) => (
                   <li key={token.mint}>
                     {formatAmount(token.amount)} {token.symbol}{' '}
                     <span>({token.possibleSpam ? 'possible spam; ' : ''}{token.reason})</span>
                   </li>
                 ))}
               </ul>
-              {shownUnpricedTokens.length > 8 ? <p>And {shownUnpricedTokens.length - 8} more.</p> : null}
+              {!showHiddenTokens && shownUnpricedTokens.length > 8 ? <p>And {shownUnpricedTokens.length - 8} more.</p> : null}
               {shownUnpricedTokens.length === 0 && hiddenTokenCount > 0 ? <p>All unpriced tokens are currently hidden.</p> : null}
             </div>
           ) : null}
