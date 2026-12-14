@@ -1,0 +1,45 @@
+{
+  "updatedAt": "2026-12-14T14:04:17.826345Z",
+  "source": "Captured from CoinGecko simple price and GeckoTerminal simple token price and token info API responses on 14 Dec 2026; used only when live price requests fail.",
+  "solana": {
+    "price": 57.64,
+    "change24h": 0.24217280682071943
+  },
+  "tokens": {
+    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": {
+      "price": 1.0007905850671879,
+      "change24h": -0.018956065597713154,
+      "name": "USD Coin",
+      "symbol": "USDC",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+    },
+    "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB": {
+      "price": 0.9971867480704047,
+      "change24h": 0.06335415484,
+      "name": "USDT",
+      "symbol": "USDT",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661"
+    },
+    "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN": {
+      "price": 0.20002245313032066,
+      "change24h": -0.5942853901659707,
+      "name": "Jupiter",
+      "symbol": "JUP",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489"
+    },
+    "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3": {
+      "price": 0.04182300488726756,
+      "change24h": 0.5469083489,
+      "name": "Pyth Network",
+      "symbol": "PYTH",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/31924/large/pyth.png?1701245725"
+    },
+    "So11111111111111111111111111111111111111112": {
+      "price": 57.35074992086195,
+      "change24h": -0.7900208900542305,
+      "name": "Wrapped SOL",
+      "symbol": "wSOL",
+      "logoUrl": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989"
+    }
+  }
+}
