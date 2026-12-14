@@ -204,7 +204,7 @@ export class PricingAdapter {
   }
 
   private async fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-    const retries = this.options.retries ?? 2;
+    const retries = Math.min(this.options.retries ?? 1, 1);
     const baseDelayMs = this.options.baseDelayMs ?? 500;
     const fetchImpl = this.options.fetchImpl ?? fetch;
     let lastError: unknown;

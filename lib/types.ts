@@ -24,6 +24,7 @@ export interface Holding {
   usdValue?: number;
   change24h?: number | null;
   priceSource?: PriceSource;
+  possibleSpam?: boolean;
 }
 
 export interface UnpricedToken {
@@ -32,6 +33,7 @@ export interface UnpricedToken {
   symbol: string;
   amount: number;
   reason: string;
+  possibleSpam?: boolean;
 }
 
 export interface WalletExplanation {

@@ -97,6 +97,30 @@ describe('PricingAdapter', () => {
     expect(quotes[unknownMint]).toBeNull();
   });
 
+  it('degrades to an unavailable price after at most one retry on persistent network failure', async () => {
+    const unknownMint = '4uQeVj5tqViQh7yWWGStvkEG1Zmhx6uasJtWCJziofM';
+    const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => {
+      throw new Error('fetch failed');
+    });
+    const adapter = new PricingAdapter({ fetchImpl, baseDelayMs: 1, retries: 5 });
+
+    const quotes = await adapter.getTokenPrices([unknownMint]);
+
+    expect(quotes[unknownMint]).toBeNull();
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it('degrades to an unavailable price after one retry when rate limiting persists', async () => {
+    const unknownMint = '4uQeVj5tqViQh7yWWGStvkEG1Zmhx6uasJtWCJziofM';
+    const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => jsonResponse({ error: 'rate limited' }, 429));
+    const adapter = new PricingAdapter({ fetchImpl, baseDelayMs: 1 });
+
+    const quotes = await adapter.getTokenPrices([unknownMint]);
+
+    expect(quotes[unknownMint]).toBeNull();
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
   it('reads token names and logos from GeckoTerminal token info', async () => {
     const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => jsonResponse(geckoTerminalInfoResponse));
     const adapter = new PricingAdapter({ fetchImpl, baseDelayMs: 1 });

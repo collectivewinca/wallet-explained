@@ -1,6 +1,7 @@
 import { validateSolanaAddress } from './address';
 import { PricingAdapter, shortMint } from './pricing';
 import { fetchWalletBalances } from './solana';
+import { isLikelySpamToken } from './spam';
 import { buildWalletSummary } from './summary';
 import type { Holding, UnpricedToken, WalletExplanation } from './types';
 
@@ -84,7 +85,8 @@ export async function explainWallet(inputAddress: string, adapter = getSharedAda
         name: tokenMetadata.name,
         symbol: tokenMetadata.symbol,
         amount: token.amount,
-        reason: 'no live or cached price available',
+        reason: 'price unavailable',
+        possibleSpam: isLikelySpamToken({ mint: token.mint, amount: token.amount, metadata: tokenMetadata }),
       });
       continue;
     }
@@ -101,6 +103,7 @@ export async function explainWallet(inputAddress: string, adapter = getSharedAda
       usdValue: token.amount * quote.price,
       change24h: quote.change24h,
       priceSource: quote.source,
+      possibleSpam: isLikelySpamToken({ mint: token.mint, amount: token.amount, metadata: tokenMetadata, usdPrice: quote.price }),
     });
   }
 

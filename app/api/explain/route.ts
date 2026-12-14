@@ -18,10 +18,10 @@ export async function GET(request: NextRequest) {
       headers: { 'cache-control': 'no-store' },
     });
   } catch (error) {
-    const rawMessage = error instanceof Error ? error.message : 'Something went wrong while reading this wallet.';
-    const message = rawMessage.startsWith('Solana RPC')
-      ? 'Solana is busy right now. Please try again in a moment.'
-      : rawMessage;
-    return NextResponse.json({ error: message }, { status: 502 });
+    console.error('Wallet explanation failed', error);
+    return NextResponse.json(
+      { error: "Couldn't reach the Solana network or price service right now. Please try again in a minute." },
+      { status: 502 },
+    );
   }
 }

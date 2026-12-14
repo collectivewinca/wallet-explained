@@ -13,7 +13,8 @@ Built for the CoinGecko x Superteam "Long Tail" hackathon, Consumer Apps track, 
 - Reads SOL balance and SPL token accounts from Solana mainnet RPC, including both the Token and Token-2022 programs.
 - Prices SOL through CoinGecko and SPL tokens through GeckoTerminal.
 - Shows one template-based plain-English summary, then simple rows for each priced token.
-- Lists tokens that could not be priced instead of silently counting them as zero.
+- Lists tokens whose price is unavailable instead of silently counting them as zero.
+- Flags likely spam or airdrop tokens as "possible spam" and keeps them behind a hidden-tokens toggle rather than deleting them.
 - Includes two demo wallet buttons for a quick try.
 - Credits CoinGecko and GeckoTerminal wherever prices are shown.
 
@@ -95,7 +96,7 @@ Token names, symbols, and logos come from:
 GET https://api.geckoterminal.com/api/v2/networks/solana/tokens/{mint}/info
 ```
 
-The price adapter batches up to 30 token mints per GeckoTerminal price request. Responses are cached in server memory for 60 seconds. Failed or rate-limited requests are retried with backoff; after retries, the app uses the committed fallback snapshot at `data/price-snapshot.json` when the token is included there. Snapshot-backed values are labelled "cached prices" in the interface. Tokens outside both live pricing and the snapshot are shown under "Tokens we could not price".
+The price adapter batches up to 30 token mints per GeckoTerminal price request. Responses are cached in server memory for 60 seconds. Failed, timed-out, or rate-limited requests are retried once with backoff; after that, the app uses the committed fallback snapshot at `data/price-snapshot.json` when the token is included there. Snapshot-backed values are labelled "cached prices" in the interface. Tokens outside both live pricing and the snapshot remain in the explanation as "price unavailable" under "Tokens we could not price". Unknown unpriced tokens and zero-value token balances are flagged as possible spam and hidden until the reader chooses "Show hidden tokens".
 
 The snapshot was captured from the public APIs on 14 Dec 2026 and exists only as a reliability fallback. It is not a live price source.
 
@@ -124,4 +125,4 @@ docs/screenshots/       Screenshots used in this README
 
 ## Notes for judges
 
-The product is deliberately narrow: it answers one beginner question in plain English. The user does not need to know what an RPC, mint, token program, or signature is. Technical details stay here in the README rather than in the main interface.
+The product is deliberately narrow: it answers one beginner question in plain English. The user does not need to know what an RPC, mint, token program, or signature is. Technical details stay here in the README rather than in the main interface. Network failures are shown as a friendly retry message; raw provider or RPC error text stays in server logs only.

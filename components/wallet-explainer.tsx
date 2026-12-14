@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import type { Holding, WalletExplanation } from '@/lib/types';
+import { visibleTokens } from '@/lib/spam';
 
 const DEMO_ADDRESSES = [
   {
@@ -62,6 +63,13 @@ export default function WalletExplainer() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [phantomMessage, setPhantomMessage] = useState('');
+  const [showHiddenTokens, setShowHiddenTokens] = useState(false);
+
+  const shownHoldings = result ? visibleTokens(result.holdings, showHiddenTokens) : [];
+  const shownUnpricedTokens = result ? visibleTokens(result.unpricedTokens, showHiddenTokens) : [];
+  const hiddenTokenCount = result
+    ? result.holdings.filter((holding) => holding.possibleSpam).length + result.unpricedTokens.filter((token) => token.possibleSpam).length
+    : 0;
 
   async function explain(addressToExplain: string) {
     setLoading(true);
@@ -192,15 +200,16 @@ export default function WalletExplainer() {
 
           <div className="result-card">
             <h2>What is in it?</h2>
-            {result.holdings.length > 0 ? (
+            {shownHoldings.length > 0 ? (
               <div className="holding-list">
-                {result.holdings.map((holding) => (
+                {shownHoldings.map((holding) => (
                   <div className="holding-row" key={holding.mint ?? 'sol'}>
                     <div className="token-name">
                       <TokenIcon holding={holding} />
                       <div>
                         <strong>{holding.symbol}</strong>
                         <span>{holding.name}</span>
+                        {holding.possibleSpam ? <span className="spam-badge">possible spam</span> : null}
                       </div>
                     </div>
                     <div className="holding-numbers">
@@ -215,8 +224,13 @@ export default function WalletExplainer() {
                 ))}
               </div>
             ) : (
-              <p>No priced SOL or tokens were found in this wallet.</p>
+              <p>{hiddenTokenCount > 0 ? 'No priced tokens are shown while hidden tokens are collapsed.' : 'No priced SOL or tokens were found in this wallet.'}</p>
             )}
+            {hiddenTokenCount > 0 ? (
+              <button className="secondary hidden-toggle" type="button" onClick={() => setShowHiddenTokens((current) => !current)}>
+                {showHiddenTokens ? 'Hide hidden tokens' : `Show hidden tokens (${hiddenTokenCount})`}
+              </button>
+            ) : null}
             <Attribution />
           </div>
 
@@ -228,13 +242,15 @@ export default function WalletExplainer() {
                 so {result.unpricedTokens.length === 1 ? 'it is' : 'they are'} not included in the total.
               </p>
               <ul>
-                {result.unpricedTokens.slice(0, 8).map((token) => (
+                {shownUnpricedTokens.slice(0, 8).map((token) => (
                   <li key={token.mint}>
-                    {formatAmount(token.amount)} {token.symbol} <span>({token.reason})</span>
+                    {formatAmount(token.amount)} {token.symbol}{' '}
+                    <span>({token.possibleSpam ? 'possible spam; ' : ''}{token.reason})</span>
                   </li>
                 ))}
               </ul>
-              {result.unpricedTokens.length > 8 ? <p>And {result.unpricedTokens.length - 8} more.</p> : null}
+              {shownUnpricedTokens.length > 8 ? <p>And {shownUnpricedTokens.length - 8} more.</p> : null}
+              {shownUnpricedTokens.length === 0 && hiddenTokenCount > 0 ? <p>All unpriced tokens are currently hidden.</p> : null}
             </div>
           ) : null}
         </section>
