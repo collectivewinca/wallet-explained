@@ -63,4 +63,25 @@ describe('buildWalletSummary', () => {
     ], 80);
     expect(summary).toContain('We could not tell how it moved today.');
   });
+
+  it('calculates mixed daily movement from prior values', () => {
+    const summary = buildWalletSummary([
+      holding({ name: 'Token A', symbol: 'AAA', usdValue: 120, change24h: 20 }),
+      holding({ name: 'Token B', symbol: 'BBB', usdValue: 80, change24h: -20 }),
+    ], 200);
+
+    expect(summary).toContain('Today it moved less than 0.1%');
+    expect(summary).not.toContain('went up about 4.0%');
+  });
+
+  it('qualifies movement when some priced value lacks movement data', () => {
+    const summary = buildWalletSummary([
+      holding({ name: 'Unknown Move', symbol: 'UNKNOWN', usdValue: 990, change24h: null }),
+      holding({ name: 'Known Move', symbol: 'KNOWN', usdValue: 10, change24h: 10 }),
+    ], 1000);
+
+    expect(summary).toContain('We only have today\'s movement for part of the wallet.');
+    expect(summary).toContain('That part went up about 10.0%');
+  });
+
 });

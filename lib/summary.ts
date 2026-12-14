@@ -30,32 +30,38 @@ export function buildWalletSummary(holdings: Holding[], totalUsd: number): strin
     return `${firstSentence} ${secondSentence} We could not tell how it moved today.`;
   }
 
-  let weightedMove = 0;
-  let weightedValue = 0;
+  let currentValueWithMovement = 0;
+  let previousValueWithMovement = 0;
   let biggestDriver: Holding | undefined;
   let biggestImpact = 0;
 
   for (const holding of movable) {
-    const value = holding.usdValue ?? 0;
+    const currentValue = holding.usdValue ?? 0;
     const move = holding.change24h ?? 0;
-    weightedMove += value * move;
-    weightedValue += value;
-    const impact = Math.abs(value * move);
+    const previousValue = currentValue / (1 + move / 100);
+    currentValueWithMovement += currentValue;
+    previousValueWithMovement += previousValue;
+    const impact = Math.abs(currentValue - previousValue);
     if (impact > biggestImpact) {
       biggestImpact = impact;
       biggestDriver = holding;
     }
   }
 
-  if (weightedValue === 0) {
+  if (previousValueWithMovement === 0) {
     return `${firstSentence} ${secondSentence} We could not tell how it moved today.`;
   }
 
-  const portfolioMove = weightedMove / weightedValue;
+  const portfolioMove = ((currentValueWithMovement / previousValueWithMovement) - 1) * 100;
   const driver = biggestDriver ? `, mostly because of ${biggestDriver.symbol}` : '';
-  if (Math.abs(portfolioMove) < 0.1) {
-    return `${firstSentence} ${secondSentence} Today it moved less than 0.1%${driver}.`;
-  }
   const direction = portfolioMove >= 0 ? 'went up' : 'went down';
-  return `${firstSentence} ${secondSentence} Today it ${direction} about ${percent(portfolioMove)}${driver}.`;
+  const movementSentence = Math.abs(portfolioMove) < 0.1
+    ? `moved less than 0.1%${driver}.`
+    : `${direction} about ${percent(portfolioMove)}${driver}.`;
+
+  const movementCoverage = currentValueWithMovement / totalUsd;
+  if (movementCoverage < 0.95) {
+    return `${firstSentence} ${secondSentence} We only have today's movement for part of the wallet. That part ${movementSentence}`;
+  }
+  return `${firstSentence} ${secondSentence} Today it ${movementSentence}`;
 }
